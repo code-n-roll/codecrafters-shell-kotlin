@@ -1,4 +1,8 @@
+import java.util.Scanner
+
 fun main() {
-    // TODO: Uncomment the code below to pass the first stage
      print("$ ")
+     val scanner = Scanner(System.`in`)
+     val input = scanner.nextLine()
+     print("$input: command not found")
 }
