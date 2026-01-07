@@ -8,6 +8,12 @@ fun main() {
           if (input == "exit") {
                return
           }
-          println("$input: command not found")
+
+          val words = input.split(" ").filter { it.isNotEmpty() }
+          if (words[0] == "echo") {
+               println(input.split("echo ")[1])
+          } else {
+               println("$input: command not found")
+          }
      }
 }
