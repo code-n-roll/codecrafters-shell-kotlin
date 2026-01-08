@@ -1,3 +1,4 @@
+import java.io.File
 import java.util.Scanner
 
 fun main() {
@@ -13,12 +14,35 @@ fun main() {
         when {
             words[0] == "echo" -> println(input.split("echo ")[1])
             words[0] == "type" -> {
-                when (words[1]) {
-                    "type", "echo", "exit" -> println("${words[1]} is a shell builtin")
-                    else -> println("${words[1]}: not found")
+                when (val command = words[1]) {
+                    "type", "echo", "exit" -> println("$command is a shell builtin")
+                    else -> {
+                        val executableFile = findExecutableFile(command)
+
+                        if (executableFile == null) {
+                            println("${command}: not found")
+                        } else {
+                            println("$command is ${executableFile.path}")
+                        }
+                    }
                 }
             }
             else -> println("$input: command not found")
         }
     }
+}
+
+fun findExecutableFile(command: String): File? {
+    val path = System.getenv("PATH")
+    val dirs = path.split(":")
+
+    for (dir in dirs) {
+        val files = File(dir).listFiles() ?: continue
+        files.forEach { file ->
+            if (file.name == command && file.canExecute()) {
+                return file
+            }
+        }
+    }
+    return null
 }
