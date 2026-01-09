@@ -15,6 +15,15 @@ fun main() {
         val tokens = regexArgs.findAll(input).map { it.value.trim('"', '\'') }.toList()
 
         when (val command = tokens[0]) {
+            "cd" -> {
+                val path = tokens[1]
+                val file = File(path)
+                if (file.exists() && file.isAbsolute) {
+                    System.setProperty("user.dir", path)
+                } else {
+                    println("cd: $path: No such file or directory")
+                }
+            }
             "pwd" -> println(System.getProperty("user.dir"))
             "echo" -> println(input.split("echo ")[1])
             "type" -> {
