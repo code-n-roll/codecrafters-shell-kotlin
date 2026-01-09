@@ -3,26 +3,26 @@ import java.util.Scanner
 
 fun main() {
     val regexArgs = Regex("""("([^"\\]|\\.)*"|'([^'\\]|\\.)*'|\S+)""")
+    val scanner = Scanner(System.`in`)
 
     while (true) {
         print("$ ")
-        val scanner = Scanner(System.`in`)
         val input = scanner.nextLine()
         if (input == "exit") {
             return
         }
 
-        val tokens = regexArgs.findAll(input).map {
-            it.value.trim('"', '\'')
-        }.toList()
-        when {
-            tokens[0] == "echo" -> println(input.split("echo ")[1])
-            tokens[0] == "type" -> {
+        val tokens = regexArgs.findAll(input).map { it.value.trim('"', '\'') }.toList()
+
+        when (val command = tokens[0]) {
+            "pwd" -> println(System.getProperty("user.dir"))
+            "echo" -> println(input.split("echo ")[1])
+            "type" -> {
                 if (tokens.size == 1) {
                     continue
                 }
                 when (val command = tokens[1]) {
-                    "type", "echo", "exit" -> println("$command is a shell builtin")
+                    "type", "echo", "exit", "pwd" -> println("$command is a shell builtin")
                     else -> {
                         val executableFile = findExecutableFile(command)
 
@@ -35,14 +35,13 @@ fun main() {
                 }
             }
             else -> {
-                val programName = tokens[0]
                 val args = tokens.drop(1)
-                val executableFile = findExecutableFile(programName)
+                val executableFile = findExecutableFile(command)
                 if (executableFile == null) {
                     println("$input: command not found")
                 } else {
                     val process = ProcessBuilder(
-                        programName,
+                        command,
                         *args.toTypedArray()
                     )
                         .redirectErrorStream(true)
