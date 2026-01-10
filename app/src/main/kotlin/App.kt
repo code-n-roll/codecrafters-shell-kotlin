@@ -1,5 +1,8 @@
 import java.io.File
+import java.nio.file.Paths
 import java.util.Scanner
+import kotlin.io.path.exists
+import kotlin.io.path.pathString
 
 fun main() {
     val regexArgs = Regex("""("([^"\\]|\\.)*"|'([^'\\]|\\.)*'|\S+)""")
@@ -17,14 +20,19 @@ fun main() {
         when (val command = tokens[0]) {
             "cd" -> {
                 val path = tokens[1]
-                val file = File(path)
-                if (file.exists() && file.isAbsolute) {
-                    System.setProperty("user.dir", path)
+                val isPathAbsolute = Paths.get(path).isAbsolute
+                val pathNormalized = if (isPathAbsolute) Paths.get(path) else Paths.get(System.getProperty("user.dir"),path).normalize()
+                if (pathNormalized.exists() && pathNormalized.isAbsolute) {
+                    System.setProperty("user.dir", pathNormalized.pathString)
+//                    println(System.getProperty("user.dir"))
                 } else {
                     println("cd: $path: No such file or directory")
                 }
             }
-            "pwd" -> println(System.getProperty("user.dir"))
+            "pwd" -> {
+                val workingDir = System.getProperty("user.dir")
+                println(workingDir)
+            }
             "echo" -> println(input.split("echo ")[1])
             "type" -> {
                 if (tokens.size == 1) {
