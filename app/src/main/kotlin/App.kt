@@ -15,7 +15,11 @@ fun main() {
             return
         }
 
-        val tokens = regexArgs.findAll(input.replace("''", "")).map { it.value.trim('"', '\'') }.toList()
+        val tokens = regexArgs.findAll(
+            input
+                .replace("''", "")
+                .replace("\"\"", "")
+        ).map { it.value.trim('"', '\'') }.toList()
 
         when (val command = tokens[0]) {
             "cd" -> {
