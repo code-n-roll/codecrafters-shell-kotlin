@@ -20,6 +20,11 @@ fun main() {
         when (val command = tokens[0]) {
             "cd" -> {
                 val path = tokens[1]
+                if (path == "~") {
+                    System.setProperty("user.dir", System.getenv("HOME"))
+                    continue
+                }
+
                 val isPathAbsolute = Paths.get(path).isAbsolute
                 val pathNormalized = if (isPathAbsolute) Paths.get(path) else Paths.get(System.getProperty("user.dir"),path).normalize()
                 if (pathNormalized.exists() && pathNormalized.isAbsolute) {
