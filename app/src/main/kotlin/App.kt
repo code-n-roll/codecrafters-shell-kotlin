@@ -15,7 +15,7 @@ fun main() {
             return
         }
 
-        val tokens = regexArgs.findAll(input).map { it.value.trim('"', '\'') }.toList()
+        val tokens = regexArgs.findAll(input.replace("''", "")).map { it.value.trim('"', '\'') }.toList()
 
         when (val command = tokens[0]) {
             "cd" -> {
@@ -38,7 +38,7 @@ fun main() {
                 val workingDir = System.getProperty("user.dir")
                 println(workingDir)
             }
-            "echo" -> println(input.split("echo ")[1])
+            "echo" -> println(tokens.drop(1).joinToString(" "))
             "type" -> {
                 if (tokens.size == 1) {
                     continue
