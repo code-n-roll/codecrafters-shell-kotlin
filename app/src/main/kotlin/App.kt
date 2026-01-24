@@ -34,7 +34,11 @@ fun main() {
                         }
                     }
                     '\\' -> {
-                        isEscaped = true
+                        if (isInsideSingleQuotes) {
+                            token += character
+                        } else {
+                            isEscaped = true
+                        }
                     }
                     '\'' -> {
                         if (isInsideDoubleQuotes) {
