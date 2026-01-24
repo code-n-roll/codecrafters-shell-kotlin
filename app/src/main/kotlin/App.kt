@@ -14,53 +14,7 @@ fun main() {
             return
         }
 
-        val tokens = mutableListOf<String>()
-        var isInsideSingleQuotes = false
-        var isInsideDoubleQuotes = false
-        var isEscaped = false
-        var token = ""
-        for (character in input) {
-            if (character !in listOf('\\', ' ', '\'', '\"') || isEscaped) {
-                token += character
-                isEscaped = false
-            } else {
-                when (character) {
-                    ' ' -> {
-                        if (isInsideSingleQuotes || isInsideDoubleQuotes) {
-                            token += ' '
-                        } else if (token.isNotEmpty()) {
-                            tokens += token
-                            token = ""
-                        }
-                    }
-                    '\\' -> {
-                        if (isInsideSingleQuotes) {
-                            token += character
-                        } else {
-                            isEscaped = true
-                        }
-                    }
-                    '\'' -> {
-                        if (isInsideDoubleQuotes) {
-                            token += character
-                        } else {
-                            isInsideSingleQuotes = !isInsideSingleQuotes
-                        }
-                    }
-                    '\"' -> {
-                        if (isInsideSingleQuotes) {
-                            token += character
-                        } else {
-                            isInsideDoubleQuotes = !isInsideDoubleQuotes
-                        }
-                    }
-                    else -> {
-                        token += character
-                    }
-                }
-            }
-        }
-        tokens += token
+        val tokens = tokenize(input)
 
         when (val command = tokens[0]) {
             "cd" -> {
@@ -124,6 +78,57 @@ fun main() {
             }
         }
     }
+}
+
+fun tokenize(input: String): List<String> {
+    val tokens = mutableListOf<String>()
+    var isInsideSingleQuotes = false
+    var isInsideDoubleQuotes = false
+    var isEscaped = false
+    var token = ""
+    for (character in input) {
+        if (character !in listOf('\\', ' ', '\'', '\"') || isEscaped) {
+            token += character
+            isEscaped = false
+        } else {
+            when (character) {
+                ' ' -> {
+                    if (isInsideSingleQuotes || isInsideDoubleQuotes) {
+                        token += ' '
+                    } else if (token.isNotEmpty()) {
+                        tokens += token
+                        token = ""
+                    }
+                }
+                '\\' -> {
+                    if (isInsideSingleQuotes) {
+                        token += character
+                    } else {
+                        isEscaped = true
+                    }
+                }
+                '\'' -> {
+                    if (isInsideDoubleQuotes) {
+                        token += character
+                    } else {
+                        isInsideSingleQuotes = !isInsideSingleQuotes
+                    }
+                }
+                '\"' -> {
+                    if (isInsideSingleQuotes) {
+                        token += character
+                    } else {
+                        isInsideDoubleQuotes = !isInsideDoubleQuotes
+                    }
+                }
+                else -> {
+                    token += character
+                }
+            }
+        }
+    }
+    tokens += token
+    return tokens
 }
 
 fun findExecutableFile(command: String): File? {
