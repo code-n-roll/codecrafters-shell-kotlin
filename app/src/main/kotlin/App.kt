@@ -16,11 +16,7 @@ fun main() {
 
         val tokens = tokenize(input)
 
-        val rawCommand = tokens[0]
-        val command = rawCommand
-            .replace("\'", "")
-            .replace("\"", "")
-        when (command) {
+        when (val command = tokens[0]) {
             "cd" -> {
                 val path = tokens[1]
                 if (path == "~") {
@@ -90,7 +86,7 @@ fun tokenize(input: String): List<String> {
     var isInsideDoubleQuotes = false
     var isEscaped = false
     var token = ""
-    for (character in input) {
+    input.forEachIndexed { index, character ->
         if (character !in listOf('\\', ' ', '\'', '\"') || isEscaped) {
             token += character
             isEscaped = false
@@ -105,10 +101,20 @@ fun tokenize(input: String): List<String> {
                     }
                 }
                 '\\' -> {
-                    if (isInsideSingleQuotes) {
-                        token += character
-                    } else {
-                        isEscaped = true
+                    when {
+                        isInsideSingleQuotes -> {
+                            token += character
+                        }
+                        isInsideDoubleQuotes -> {
+                            if (index + 1 < input.length && input[index + 1] in listOf('$', '`', '\\', '\"', '\n')) {
+                                isEscaped = true
+                            } else {
+                                token += character
+                            }
+                        }
+                        else -> {
+                            isEscaped = true
+                        }
                     }
                 }
                 '\'' -> {
