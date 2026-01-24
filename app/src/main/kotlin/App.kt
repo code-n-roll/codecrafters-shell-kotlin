@@ -5,7 +5,6 @@ import kotlin.io.path.exists
 import kotlin.io.path.pathString
 
 fun main() {
-    val regexArgs = Regex("""("([^"\\]|\\.)*"|'([^'\\]|\\.)*'|\S+)""")
     val scanner = Scanner(System.`in`)
 
     while (true) {
@@ -15,11 +14,49 @@ fun main() {
             return
         }
 
-        val tokens = regexArgs.findAll(
-            input
-                .replace("''", "")
-                .replace("\"\"", "")
-        ).map { it.value.trim('"', '\'') }.toList()
+        val tokens = mutableListOf<String>()
+        var isInsideSingleQuotes = false
+        var isInsideDoubleQuotes = false
+        var isEscaped = false
+        var token = ""
+        for (character in input) {
+            if (character !in listOf('\\', ' ', '\'', '\"') || isEscaped) {
+                token += character
+                isEscaped = false
+            } else {
+                when (character) {
+                    ' ' -> {
+                        if (isInsideSingleQuotes || isInsideDoubleQuotes) {
+                            token += ' '
+                        } else if (token.isNotEmpty()) {
+                            tokens += token
+                            token = ""
+                        }
+                    }
+                    '\\' -> {
+                        isEscaped = true
+                    }
+                    '\'' -> {
+                        if (isInsideDoubleQuotes) {
+                            token += character
+                        } else {
+                            isInsideSingleQuotes = !isInsideSingleQuotes
+                        }
+                    }
+                    '\"' -> {
+                        if (isInsideSingleQuotes) {
+                            token += character
+                        } else {
+                            isInsideDoubleQuotes = !isInsideDoubleQuotes
+                        }
+                    }
+                    else -> {
+                        token += character
+                    }
+                }
+            }
+        }
+        tokens += token
 
         when (val command = tokens[0]) {
             "cd" -> {
