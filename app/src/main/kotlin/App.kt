@@ -16,7 +16,11 @@ fun main() {
 
         val tokens = tokenize(input)
 
-        when (val command = tokens[0]) {
+        val rawCommand = tokens[0]
+        val command = rawCommand
+            .replace("\'", "")
+            .replace("\"", "")
+        when (command) {
             "cd" -> {
                 val path = tokens[1]
                 if (path == "~") {
