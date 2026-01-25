@@ -50,7 +50,7 @@ fun main() {
                 redirect(workingDir, tokens)
             }
             "echo" -> {
-                val args = findArgsAsTokens(tokens).joinToString { it.input }
+                val args = findArgsAsTokens(tokens).joinToString(separator = " ", transform = { it.input })
                 redirect(args, tokens)
             }
             "type" -> {
