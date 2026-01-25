@@ -89,13 +89,8 @@ fun main() {
 
                     process.waitFor()
 
-                    if (stderr.isNotEmpty()) {
-                        redirect(stderr, tokens, isErr = true)
-                    }
-
-                    if (stdout.isNotEmpty()) {
-                        redirect(stdout, tokens, isErr = false)
-                    }
+                    redirect(stderr, tokens, isErr = true)
+                    redirect(stdout, tokens, isErr = false)
                 }
             }
         }
@@ -131,7 +126,7 @@ fun redirect(
 
     File(to).parentFile?.mkdirs()
 
-    if (isErr && output.isEmpty()) {
+    if (output.isEmpty()) {
         if (!File(to).exists()) File(to).writeText(output)
         return
     }
