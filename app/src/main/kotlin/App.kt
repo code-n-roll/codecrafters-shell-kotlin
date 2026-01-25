@@ -130,6 +130,12 @@ fun redirect(
     if (to.isNullOrEmpty()) return
 
     File(to).parentFile?.mkdirs()
+
+    if (isErr && output.isEmpty()) {
+        if (!File(to).exists()) File(to).writeText(output)
+        return
+    }
+
     val redirectOperator = tokens[redirectIndex] as Token.Operator.Redirect
     if (redirectOperator.isAppend) {
         File(to).appendText(output)
