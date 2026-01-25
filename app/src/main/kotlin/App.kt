@@ -110,7 +110,7 @@ fun main() {
                 val args = findArgsAsTokens(tokens).map { it.input }
                 val executableFile = findExecutableFile(command)
                 if (executableFile == null) {
-                    println("$input: command not found")
+                    println("$command: command not found")
                 } else {
                     val process = ProcessBuilder(command, *args.toTypedArray())
                         .start()
