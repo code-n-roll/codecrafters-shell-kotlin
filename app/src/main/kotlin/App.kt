@@ -100,39 +100,18 @@ fun redirect(
     output: String,
     tokens: List<Token>,
 ) {
-    val isRedirectOut = tokens.any { it is Token.Operator.RedirectOut }
-    if (!isRedirectOut) {
+    val redirectIndex = tokens.indexOfFirst { it is Token.Operator.RedirectOut }
+    if (redirectIndex == -1) {
         println(output)
         return
     }
 
-    val command = tokens[0]
+    val to = tokens.getOrNull(redirectIndex + 1)?.input
 
-    for (i in 0..tokens.size-2) {
-        when (tokens[i]) {
-            is Token.Operator.RedirectOut -> {
-                var from = tokens[i-1].input.trim()
-                val to = tokens[i+1].input.trim()
+    if (to.isNullOrEmpty()) return
 
-                if (from == command.input && from in listOf("pwd", "type")) {
-                    from = output
-                }
-
-                if (File(from).isFile) {
-                    File(from).bufferedReader().use { read ->
-                        File(to).bufferedWriter().use { write ->
-                            read.useLines { lines -> write.write(lines.joinToString()) }
-                        }
-                    }
-                } else {
-                    File(to).bufferedWriter().use {
-                        it.write(from)
-                    }
-                }
-            }
-            is Token.Word -> Unit
-        }
-    }
+    File(to).parentFile?.mkdirs()
+    File(to).writeText(output)
 }
 
 fun tokenize(input: String): List<Token> {
