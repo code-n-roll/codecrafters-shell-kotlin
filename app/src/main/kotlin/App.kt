@@ -1,8 +1,27 @@
 import java.io.File
 import java.nio.file.Paths
-import java.util.Scanner
 import kotlin.io.path.exists
 import kotlin.io.path.pathString
+import org.jline.reader.Completer
+import org.jline.reader.LineReader
+import org.jline.reader.ParsedLine
+import org.jline.reader.Candidate
+import org.jline.reader.LineReaderBuilder
+import org.jline.reader.impl.DefaultParser
+import org.jline.terminal.TerminalBuilder
+
+class BuiltinCompleter(private val builtins: List<String>) : Completer {
+    override fun complete(reader: LineReader, line: ParsedLine, candidates: MutableList<Candidate>) {
+        val word = line.word()          // current word under cursor
+        val start = line.wordCursor()   // cursor position within that word (often end)
+
+        val prefix = word.substring(0, start)
+
+        builtins
+            .filter { it.startsWith(prefix) }
+            .forEach { candidates += Candidate(it) }
+    }
+}
 
 sealed interface Token {
     val input: String
@@ -18,11 +37,23 @@ sealed interface Token {
 }
 
 fun main() {
-    val scanner = Scanner(System.`in`)
+    val terminal = TerminalBuilder.builder()
+        .system(true)
+        .build()
+    val builtins = listOf("echo", "exit")
+    val parser = DefaultParser().apply {
+        escapeChars = null
+    }
+
+    val reader = LineReaderBuilder.builder()
+        .terminal(terminal)
+        .completer(BuiltinCompleter(builtins))
+        .parser(parser)
+        .build()
 
     while (true) {
-        print("$ ")
-        val input = scanner.nextLine()
+        val input = reader.readLine("$ ")
+
         if (input == "exit") {
             return
         }

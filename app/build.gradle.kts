@@ -21,6 +21,7 @@ repositories {
 }
 
 dependencies {
+    implementation(libs.jline)
 }
 
 // Apply a specific Java toolchain to ease working on different environments.
@@ -33,4 +34,5 @@ java {
 application {
     // Define the main class for the application.
     mainClass.set("AppKt")
+    applicationDefaultJvmArgs = listOf("--enable-native-access=ALL-UNNAMED")
 }
