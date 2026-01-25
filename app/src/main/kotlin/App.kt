@@ -50,7 +50,7 @@ fun main() {
                 redirect(workingDir, tokens)
             }
             "echo" -> {
-                val args = tokens.drop(1).joinToString(" ") { it.input }
+                val args = findArgsAsTokens(tokens).joinToString { it.input }
                 redirect(args, tokens)
             }
             "type" -> {
@@ -71,9 +71,7 @@ fun main() {
                 }
             }
             else -> {
-                val redirectIndex = tokens.indexOfFirst { it is Token.Operator.RedirectOut }
-                val endOfArgs = if (redirectIndex == -1) tokens.size else redirectIndex
-                val args = tokens.subList(1,endOfArgs).map { it.input }
+                val args = findArgsAsTokens(tokens).map { it.input }
                 val executableFile = findExecutableFile(command)
                 if (executableFile == null) {
                     println("$input: command not found")
@@ -94,6 +92,12 @@ fun main() {
             }
         }
     }
+}
+
+fun findArgsAsTokens(tokens: List<Token>): List<Token> {
+    val redirectIndex = tokens.indexOfFirst { it is Token.Operator.RedirectOut }
+    val endOfArgs = if (redirectIndex == -1) tokens.size else redirectIndex
+    return tokens.subList(1, endOfArgs)
 }
 
 fun redirect(
