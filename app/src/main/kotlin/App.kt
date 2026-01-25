@@ -10,8 +10,8 @@ sealed interface Token {
     data class Word(override val input: String) : Token
     sealed interface Operator : Token {
         data class Redirect(override val input: String) : Operator {
-            val isStdErr: Boolean get() = input[0] == '2'
-            val isStdOut: Boolean get() = input[0] == '1'
+            val isStdErr: Boolean get() = input == "2>"
+            val isStdOut: Boolean get() = input == "1>" || input == ">"
         }
     }
 }
@@ -55,6 +55,7 @@ fun main() {
             "echo" -> {
                 val args = findArgsAsTokens(tokens).joinToString(separator = " ", transform = { it.input })
                 redirect(args, tokens)
+                redirect("", tokens, isErr = true)
             }
             "type" -> {
                 if (tokens.size == 1) {
