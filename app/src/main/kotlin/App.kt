@@ -9,7 +9,10 @@ sealed interface Token {
 
     data class Word(override val input: String) : Token
     sealed interface Operator : Token {
-        data class RedirectOut(override val input: String) : Operator
+        data class Redirect(override val input: String) : Operator {
+            val isStdErr: Boolean get() = input[0] == '2'
+            val isStdOut: Boolean get() = input[0] == '1'
+        }
     }
 }
 
@@ -85,11 +88,11 @@ fun main() {
                     process.waitFor()
 
                     if (stderr.isNotEmpty()) {
-                        print(stderr)
+                        redirect(stderr, tokens, isErr = true)
                     }
 
                     if (stdout.isNotEmpty()) {
-                        redirect(stdout, tokens)
+                        redirect(stdout, tokens, isErr = false)
                     }
                 }
             }
@@ -98,7 +101,7 @@ fun main() {
 }
 
 fun findArgsAsTokens(tokens: List<Token>): List<Token> {
-    val redirectIndex = tokens.indexOfFirst { it is Token.Operator.RedirectOut }
+    val redirectIndex = tokens.indexOfFirst { it is Token.Operator.Redirect }
     val endOfArgs = if (redirectIndex == -1) tokens.size else redirectIndex
     return tokens.subList(1, endOfArgs)
 }
@@ -106,8 +109,9 @@ fun findArgsAsTokens(tokens: List<Token>): List<Token> {
 fun redirect(
     output: String,
     tokens: List<Token>,
+    isErr: Boolean = false,
 ) {
-    val redirectIndex = tokens.indexOfFirst { it is Token.Operator.RedirectOut }
+    val redirectIndex = tokens.indexOfFirst { it is Token.Operator.Redirect && if (isErr) it.isStdErr else it.isStdOut }
     if (redirectIndex == -1) {
         if (output.isNotEmpty()) {
             if (output.last() != '\n') {
@@ -144,7 +148,7 @@ fun tokenize(input: String): List<Token> {
                         token += character
                     } else {
                         token += character
-                        tokens += Token.Operator.RedirectOut(token)
+                        tokens += Token.Operator.Redirect(token)
                         token = ""
                     }
                 }
