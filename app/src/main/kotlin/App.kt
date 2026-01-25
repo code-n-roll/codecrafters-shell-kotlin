@@ -10,7 +10,7 @@ sealed interface Token {
     data class Word(override val input: String) : Token
     sealed interface Operator : Token {
         data class Redirect(override val input: String) : Operator {
-            val isStdErr: Boolean get() = input == ">" || input == ">>" || input == "2>" || input == "2>>"
+            val isStdErr: Boolean get() = input == "2>" || input == "2>>"
             val isStdOut: Boolean get() = input == ">" || input == ">>" || input == "1>" || input == "1>>"
             val isAppend: Boolean get() = input.endsWith(">>")
         }
