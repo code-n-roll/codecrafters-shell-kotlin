@@ -106,7 +106,13 @@ fun redirect(
 ) {
     val redirectIndex = tokens.indexOfFirst { it is Token.Operator.RedirectOut }
     if (redirectIndex == -1) {
-        println(output)
+        if (output.isNotEmpty()) {
+            if (output.last() != '\n') {
+                println(output)
+            } else {
+                print(output)
+            }
+        }
         return
     }
 
