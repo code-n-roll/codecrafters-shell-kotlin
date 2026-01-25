@@ -77,17 +77,17 @@ fun main() {
                     println("$input: command not found")
                 } else {
                     val process = ProcessBuilder(command, *args.toTypedArray())
-                        .redirectErrorStream(true)
                         .start()
 
-                    val output = process.inputStream.bufferedReader().readText()
+                    val stdout = process.inputStream.bufferedReader().readText()
+                    val stderr = process.errorStream.bufferedReader().readText()
 
                     if (process.waitFor() != 0) {
-                        println(output.split("\n").take(1).joinToString())
+                        print(stderr)
                         continue
                     }
 
-                    redirect(output, tokens)
+                    redirect(stdout, tokens)
                 }
             }
         }
