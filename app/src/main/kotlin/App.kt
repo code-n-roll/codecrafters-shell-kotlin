@@ -71,7 +71,9 @@ fun main() {
                 }
             }
             else -> {
-                val args = tokens.drop(1).map { it.input }
+                val redirectIndex = tokens.indexOfFirst { it is Token.Operator.RedirectOut }
+                val endOfArgs = if (redirectIndex == -1) tokens.size else redirectIndex
+                val args = tokens.subList(1,endOfArgs).map { it.input }
                 val executableFile = findExecutableFile(command)
                 if (executableFile == null) {
                     println("$input: command not found")
