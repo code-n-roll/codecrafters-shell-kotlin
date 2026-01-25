@@ -82,12 +82,15 @@ fun main() {
                     val stdout = process.inputStream.bufferedReader().readText()
                     val stderr = process.errorStream.bufferedReader().readText()
 
-                    if (process.waitFor() != 0) {
+                    process.waitFor()
+
+                    if (stderr.isNotEmpty()) {
                         print(stderr)
-                        continue
                     }
 
-                    redirect(stdout, tokens)
+                    if (stdout.isNotEmpty()) {
+                        redirect(stdout, tokens)
+                    }
                 }
             }
         }
