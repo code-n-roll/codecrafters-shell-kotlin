@@ -10,8 +10,9 @@ sealed interface Token {
     data class Word(override val input: String) : Token
     sealed interface Operator : Token {
         data class Redirect(override val input: String) : Operator {
-            val isStdErr: Boolean get() = input == "2>"
-            val isStdOut: Boolean get() = input == "1>" || input == ">"
+            val isStdErr: Boolean get() = input == ">" || input == ">>" || input == "2>" || input == "2>>"
+            val isStdOut: Boolean get() = input == ">" || input == ">>" || input == "1>" || input == "1>>"
+            val isAppend: Boolean get() = input.endsWith(">>")
         }
     }
 }
@@ -54,7 +55,7 @@ fun main() {
             }
             "echo" -> {
                 val args = findArgsAsTokens(tokens).joinToString(separator = " ", transform = { it.input })
-                redirect(args, tokens)
+                redirect(args + "\n", tokens)
                 redirect("", tokens, isErr = true)
             }
             "type" -> {
@@ -129,7 +130,12 @@ fun redirect(
     if (to.isNullOrEmpty()) return
 
     File(to).parentFile?.mkdirs()
-    File(to).writeText(output)
+    val redirectOperator = tokens[redirectIndex] as Token.Operator.Redirect
+    if (redirectOperator.isAppend) {
+        File(to).appendText(output)
+    } else {
+        File(to).writeText(output)
+    }
 }
 
 fun tokenize(input: String): List<Token> {
@@ -149,8 +155,10 @@ fun tokenize(input: String): List<Token> {
                         token += character
                     } else {
                         token += character
-                        tokens += Token.Operator.Redirect(token)
-                        token = ""
+                        if (index + 1 >= input.length || input[index + 1] != '>') {
+                            tokens += Token.Operator.Redirect(token)
+                            token = ""
+                        }
                     }
                 }
                 ' ' -> {
